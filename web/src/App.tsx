@@ -11,6 +11,8 @@ import { MachinesPage } from './pages/MachinesPage'
 import { MachineDetailPage } from './pages/MachineDetailPage'
 import { LabelsPage } from './pages/LabelsPage'
 import { CalendarPage } from './pages/CalendarPage'
+import { ChecklistDiarioPage } from './pages/ChecklistDiarioPage'
+import { ActivitiesPage } from './pages/ActivitiesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { TechniciansPage } from './pages/TechniciansPage'
@@ -50,6 +52,8 @@ export default function App() {
         <Route path="/maquinas" element={<MachinesPage />} />
         <Route path="/maquinas/:id" element={<MachineDetailPage />} />
         <Route path="/calendario" element={<CalendarPage />} />
+        <Route path="/checklist" element={<ChecklistDiarioPage />} />
+        <Route path="/actividades" element={<ActivitiesPage />} />
         <Route path="/dashboard" element={<RequireRole roles={JEFE}><DashboardPage /></RequireRole>} />
         <Route path="/categorias" element={<RequireRole roles={JEFE}><CategoriesPage /></RequireRole>} />
         <Route path="/tecnicos" element={<RequireRole roles={JEFE}><TechniciansPage /></RequireRole>} />
