@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
-  CalendarDays, ClipboardList, Cog, LayoutDashboard, LogOut, Menu, Tags, TriangleAlert, Users, X,
+  CalendarDays, ClipboardCheck, ClipboardList, Cog, LayoutDashboard, ListChecks, LogOut, Menu, Tags, TriangleAlert, Users, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth, type Role } from '../lib/auth'
@@ -14,6 +14,8 @@ const MAIN: NavItem[] = [
   { to: '/ordenes', label: 'Órdenes', icon: ClipboardList, roles: ['JEFE', 'TECNICO'] },
   { to: '/maquinas', label: 'Máquinas', icon: Cog, roles: ['JEFE', 'TECNICO'] },
   { to: '/calendario', label: 'Calendario', icon: CalendarDays, roles: ['JEFE', 'TECNICO'] },
+  { to: '/checklist', label: 'Checklist diario', icon: ClipboardCheck, roles: ['JEFE', 'TECNICO'] },
+  { to: '/actividades', label: 'Actividades', icon: ListChecks, roles: ['JEFE', 'TECNICO'] },
 ]
 const ADMIN: NavItem[] = [
   { to: '/categorias', label: 'Categorías', icon: Tags, roles: ['JEFE'] },

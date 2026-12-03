@@ -34,10 +34,17 @@ export function FreqPill({ frequency }: { frequency: string }) {
   )
 }
 
-/** Month grid. Each day shows how many machines have activities and dots per frequency. */
-export function MonthCalendar({ year, month, byDate, selected, onSelect, countLabel = 'máq.' }: {
-  year: number; month: number; byDate: Map<string, DayEntry[]>
-  selected: string | null; onSelect: (key: string) => void; countLabel?: string
+/** Month grid. Each day shows how many machines have activities, frequency dots, and conflict ring. */
+export function MonthCalendar({
+  year, month, byDate, selected, onSelect, countLabel = 'máq.', conflictDates,
+}: {
+  year: number
+  month: number
+  byDate: Map<string, DayEntry[]>
+  selected: string | null
+  onSelect: (key: string) => void
+  countLabel?: string
+  conflictDates?: Set<string>
 }) {
   const first = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
@@ -58,14 +65,31 @@ export function MonthCalendar({ year, month, byDate, selected, onSelect, countLa
           const freqs = [...new Set(entries.map(e => e.frequency))].sort((a, b) => freqRank(a) - freqRank(b))
           const allDone = entries.length > 0 && entries.every(e => e.status === 'REALIZADO')
           const isSel = key === selected
+          const hasConflict = Boolean(conflictDates?.has(key))
+
           return (
             <button
-              key={key} disabled={!entries.length} onClick={() => onSelect(key)} aria-pressed={isSel}
+              key={key}
+              disabled={!entries.length}
+              onClick={() => onSelect(key)}
+              aria-pressed={isSel}
               aria-label={`${longDate(key)}: ${machines ? `${machines} máquinas con actividades` : 'sin actividades'}`}
-              className={`h-[60px] sm:h-[68px] rounded-lg border p-1.5 flex flex-col items-start justify-between text-left transition-colors
-                ${isSel ? 'border-brand bg-brand-tint' : entries.length ? 'border-line bg-surface hover:border-stone-300 cursor-pointer' : 'border-line-soft bg-surface/50 text-faint'}`}
+              className={`h-[62px] sm:h-[70px] rounded-lg border p-1.5 flex flex-col items-start justify-between text-left transition-colors relative ${
+                isSel
+                  ? 'border-brand bg-brand-tint'
+                  : hasConflict
+                    ? 'border-amber-400 bg-amber-50/40 hover:border-amber-500 cursor-pointer'
+                    : entries.length
+                      ? 'border-line bg-surface hover:border-stone-300 cursor-pointer'
+                      : 'border-line-soft bg-surface/50 text-faint'
+              }`}
             >
-              <span className={`text-xs font-semibold ${key === today ? 'bg-brand text-white rounded-full w-5 h-5 grid place-items-center' : ''}`}>{d}</span>
+              <span className="w-full flex items-center justify-between gap-1">
+                <span className={`text-xs font-semibold ${key === today ? 'bg-brand text-white rounded-full w-5 h-5 grid place-items-center' : ''}`}>{d}</span>
+                {hasConflict && (
+                  <span className="w-2 h-2 rounded-full bg-amber-500" title="Cruce de mantenimientos este día" aria-hidden />
+                )}
+              </span>
               {machines > 0 && (
                 <span className="w-full flex items-end justify-between gap-1">
                   <span className="flex flex-wrap gap-0.5">

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { isOpen, useMachines, useOrders } from '../lib/data'
+import { normMachineKey, useHojasVida } from '../lib/planData'
 import { machineStatus } from '../lib/labels'
 import { MachineForm } from '../components/MachineForm'
 import { Button, Card, EmptyState, Input, PageHeader, Pill, Select, Spinner } from '../components/ui'
@@ -14,6 +15,7 @@ export function MachinesPage() {
   const navigate = useNavigate()
   const machinesQ = useMachines()
   const orders = useOrders().data ?? []
+  const hojasVida = useHojasVida().data ?? []
 
   const [search, setSearch] = useState('')
   const [area, setArea] = useState('')
@@ -21,15 +23,21 @@ export function MachinesPage() {
   const [creating, setCreating] = useState(false)
 
   const machines = machinesQ.data ?? []
+  const hvByKey = useMemo(() => new Map(hojasVida.map(h => [h.key, h])), [hojasVida])
   const areas = useMemo(() => [...new Set(machines.map(m => areaOf(m.location)))].sort((a, b) => a.localeCompare(b, 'es')), [machines])
   const locations = useMemo(() => [...new Set(machines.map(m => m.location).filter(Boolean) as string[])].sort(), [machines])
   const openOrderMachines = useMemo(() => new Set(orders.filter(isOpen).map(o => o.machine_id)), [orders])
 
   const q = search.trim().toLowerCase()
-  const list = machines.filter(m =>
-    (!area || areaOf(m.location) === area) &&
-    (!status || m.status === status) &&
-    (!q || [m.name, m.code, m.brand, m.model].some(v => v?.toLowerCase().includes(q))))
+  const list = machines.filter(m => {
+    const hv = hvByKey.get(normMachineKey(m.name))
+    return (
+      (!area || areaOf(m.location) === area) &&
+      (!status || m.status === status) &&
+      (!q || [m.name, m.code, hv?.brand ?? m.brand, hv?.model ?? m.model, ...(hv?.secciones.map(s => s.title) ?? [])]
+        .some(v => v?.toLowerCase().includes(q)))
+    )
+  })
 
   if (machinesQ.isLoading) return <Spinner />
   if (machinesQ.isError) return <Card><p className="p-5 text-sm text-red-700">No se pudieron cargar las máquinas.</p></Card>
@@ -39,7 +47,7 @@ export function MachinesPage() {
   return (
     <>
       <PageHeader
-        title="Máquinas"
+        title="Máquinas y Hojas de vida"
         subtitle={`${machines.length} máquinas en ${areas.length} áreas`}
         actions={
           <div className="flex gap-2">
@@ -50,7 +58,7 @@ export function MachinesPage() {
       />
 
       <div className="grid sm:grid-cols-[1fr_200px_180px] gap-3 mb-5">
-        <Input placeholder="Buscar por nombre, código, marca…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Buscar máquinas" />
+        <Input placeholder="Buscar máquina, código, marca o sección…" value={search} onChange={e => setSearch(e.target.value)} aria-label="Buscar máquinas" />
         <Select value={area} onChange={e => setArea(e.target.value)} aria-label="Área">
           <option value="">Todas las áreas</option>
           {areas.map(a => <option key={a} value={a}>{a}</option>)}
@@ -69,19 +77,38 @@ export function MachinesPage() {
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {list.map(m => {
             const st = machineStatus(m.status)
+            const hv = hvByKey.get(normMachineKey(m.name))
+            const brandModel = [hv?.brand || m.brand, hv?.model || m.model].filter(Boolean).join(' ')
             return (
-              <Link key={m.id} to={`/maquinas/${m.id}`}
-                className="bg-surface rounded-xl ring-1 ring-line shadow-card p-4 hover:shadow-raised hover:ring-stone-300 transition-shadow block">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold truncate">{m.name}</p>
-                    <p className="text-xs text-muted">{m.code} · {areaOf(m.location)}</p>
+              <Link
+                key={m.id}
+                to={`/maquinas/${m.id}`}
+                className="bg-surface rounded-xl ring-1 ring-line shadow-card p-3.5 hover:shadow-raised hover:ring-stone-300 transition-shadow flex gap-3.5 items-start"
+              >
+                {hv?.photo && (
+                  <img
+                    src={hv.photo}
+                    alt={m.name}
+                    loading="lazy"
+                    className="w-16 h-16 rounded-lg object-cover bg-stone-100 ring-1 ring-line-soft shrink-0"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate">{m.name}</p>
+                      <p className="text-xs text-muted truncate">{m.code} · {areaOf(m.location)}</p>
+                    </div>
+                    <Pill tone={st.tone}>{st.label}</Pill>
                   </div>
-                  <Pill tone={st.tone}>{st.label}</Pill>
-                </div>
-                <div className="flex items-center justify-between mt-3 text-xs text-muted">
-                  <span className="truncate">{[m.brand, m.model].filter(Boolean).join(' ') || 'Sin marca registrada'}</span>
-                  {openOrderMachines.has(m.id) && <span className="text-amber-700 font-semibold whitespace-nowrap">Orden abierta</span>}
+                  <div className="flex items-center justify-between gap-2 mt-2.5 text-xs text-muted">
+                    <span className="truncate">{brandModel || 'Sin marca registrada'}</span>
+                    {openOrderMachines.has(m.id) ? (
+                      <span className="text-amber-700 font-semibold whitespace-nowrap">Orden abierta</span>
+                    ) : hv ? (
+                      <span className="text-brand font-medium whitespace-nowrap">{hv.secciones.length} sec.</span>
+                    ) : null}
+                  </div>
                 </div>
               </Link>
             )
