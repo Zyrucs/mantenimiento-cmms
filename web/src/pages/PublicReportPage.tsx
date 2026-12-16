@@ -7,10 +7,10 @@ export function PublicReportPage() {
   const { machineCode } = useParams()
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur border-b border-line">
+      <header className="sticky top-0 z-30 bg-brand text-white border-b border-white/10 shadow-sm">
         <div className="max-w-[720px] mx-auto px-4 h-[68px] flex items-center justify-between">
-          <Logo />
-          <Link to="/login" className="h-9 px-3.5 inline-flex items-center rounded-lg text-[13px] font-medium bg-surface ring-1 ring-line shadow-card hover:bg-subtle">Ingresar</Link>
+          <Logo inverted />
+          <Link to="/login" className="h-9 px-3.5 inline-flex items-center rounded-lg text-[13px] font-medium bg-white/12 text-white ring-1 ring-white/20 hover:bg-white/20 transition-colors">Ingresar</Link>
         </div>
       </header>
       <main className="max-w-[720px] mx-auto px-4 py-8">

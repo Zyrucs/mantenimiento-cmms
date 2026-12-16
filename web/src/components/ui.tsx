@@ -6,9 +6,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 /* ---------- Button ---------- */
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand text-white shadow-[0_1px_2px_rgb(15_118_110/0.25),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-hover',
+  primary: 'bg-brand text-white shadow-[0_1px_2px_rgb(7_45_57/0.28),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-hover',
   secondary: 'bg-surface text-ink ring-1 ring-inset ring-line shadow-card hover:bg-subtle',
-  ghost: 'text-ink-soft hover:bg-stone-200/50',
+  ghost: 'text-ink-soft hover:bg-slate-200/60',
   danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700',
 }
 
