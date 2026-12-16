@@ -1,30 +1,30 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
 
-/* SistMaint design tokens: light, calm, Gilpa teal used sparingly. */
+/* SistMaint design tokens: light, clean, aligned with Grupo Gilpa petrol blue (#072d39). */
 @theme {
   --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  --color-canvas: #f5f5f3;      /* app background (sidebar sits on it) */
+  --color-canvas: #f4f6f8;      /* app background */
   --color-surface: #ffffff;     /* cards, panels */
-  --color-subtle: #fafaf9;      /* table headers, footers */
-  --color-line: #e8e7e4;        /* borders */
-  --color-line-soft: #f1f0ee;   /* row dividers */
-  --color-ink: #1c1917;         /* main text */
-  --color-ink-soft: #44403c;    /* secondary text */
-  --color-muted: #78716c;       /* labels, hints */
-  --color-faint: #a8a29e;       /* placeholders, axis */
+  --color-subtle: #f8fafb;      /* table headers, footers */
+  --color-line: #e2e7eb;        /* borders */
+  --color-line-soft: #eef2f5;   /* row dividers */
+  --color-ink: #0f1f26;         /* main text */
+  --color-ink-soft: #334752;    /* secondary text */
+  --color-muted: #60737e;       /* labels, hints */
+  --color-faint: #8fa0aa;       /* placeholders, axis */
 
-  --color-brand: #0f766e;       /* Gilpa teal */
-  --color-brand-hover: #115e59;
-  --color-brand-tint: #e6f4f1;
+  --color-brand: #072d39;       /* Grupo Gilpa logo petrol blue */
+  --color-brand-hover: #0c4254;
+  --color-brand-tint: #e6f0f3;
 
-  --color-chart: #0d9488;       /* single-series data color (validated: chroma, contrast) */
-  --color-grid: #eeedeb;        /* chart gridlines */
+  --color-chart: #0e5266;       /* single-series data color (same hue family as logo) */
+  --color-grid: #eaf0f3;        /* chart gridlines */
 
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 1px rgb(28 25 23 / 0.02);
-  --shadow-raised: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 12px -2px rgb(28 25 23 / 0.06);
-  --shadow-pop: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.06);
+  --shadow-card: 0 1px 2px rgb(7 45 57 / 0.05), 0 1px 1px rgb(7 45 57 / 0.03);
+  --shadow-raised: 0 1px 2px rgb(7 45 57 / 0.07), 0 4px 12px -2px rgb(7 45 57 / 0.07);
+  --shadow-pop: 0 12px 32px -8px rgb(7 45 57 / 0.22), 0 2px 6px rgb(7 45 57 / 0.08);
 }
 
 html, body, #root { height: 100%; }
