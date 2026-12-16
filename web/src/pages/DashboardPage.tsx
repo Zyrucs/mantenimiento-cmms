@@ -13,6 +13,7 @@ const PERIODS = [
   { key: 365, label: '12 meses' },
 ] as const
 
+const nonNeg = (v: number | string | null | undefined) => Math.max(0, Number(v) || 0)
 const fmtMin = (min: number) => min >= 120 ? `${(min / 60).toLocaleString('es-CO', { maximumFractionDigits: 1 })} h` : `${Math.round(min)} min`
 
 export function DashboardPage() {
@@ -28,8 +29,8 @@ export function DashboardPage() {
 
   const openCount = orders.filter(isOpen).length
   const stopped = machines.filter(m => m.status === 'PARADA').length
-  const mttr = finished.length ? finished.reduce((s, o) => s + (Number(o.repair_minutes) || 0), 0) / finished.length : 0
-  const downtime = finished.reduce((s, o) => s + (Number(o.downtime_minutes) || 0), 0)
+  const mttr = finished.length ? finished.reduce((s, o) => s + nonNeg(o.repair_minutes), 0) / finished.length : 0
+  const downtime = finished.reduce((s, o) => s + nonNeg(o.downtime_minutes), 0)
 
   // Orders per month, last 12 months (Colombia time).
   const monthly: Datum[] = useMemo(() => {
@@ -60,7 +61,7 @@ export function DashboardPage() {
     const counts = new Map<number, { n: number; min: number }>()
     for (const o of inPeriod) {
       const c = counts.get(o.machine_id) ?? { n: 0, min: 0 }
-      c.n++; c.min += Number(o.downtime_minutes) || 0
+      c.n++; c.min += nonNeg(o.downtime_minutes)
       counts.set(o.machine_id, c)
     }
     return [...counts.entries()]

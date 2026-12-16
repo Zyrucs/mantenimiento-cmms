@@ -106,7 +106,7 @@ export function MachineDetailPage() {
   const st = machineStatus(m.status)
   const selectedOrder = orders.find(o => o.id === orderId) ?? null
   const finished = orders.filter(o => !isOpen(o))
-  const totalRepairMin = finished.reduce((s, o) => s + (Number(o.repair_minutes) || 0), 0)
+  const totalRepairMin = finished.reduce((s, o) => s + Math.max(0, Number(o.repair_minutes) || 0), 0)
 
   const submitNote = async (e: FormEvent) => {
     e.preventDefault()
@@ -295,7 +295,7 @@ export function MachineDetailPage() {
                           <td className="font-medium whitespace-nowrap">{o.order_number}</td>
                           <td className="max-w-[240px]"><span className="line-clamp-1">{o.description}</span></td>
                           <td className="whitespace-nowrap text-ink-soft">{formatDateTime(o.reported_at)}</td>
-                          <td className="whitespace-nowrap">{Math.round(Number(o.repair_minutes) || 0)} min</td>
+                          <td className="whitespace-nowrap">{Math.round(Math.max(0, Number(o.repair_minutes) || 0))} min</td>
                           <td><Pill tone={os.tone}>{os.label}</Pill></td>
                         </tr>
                       )

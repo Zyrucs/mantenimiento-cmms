@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   CalendarDays, ClipboardCheck, ClipboardList, Cog, LayoutDashboard, ListChecks, LogOut, Menu, Tags, TriangleAlert, Users, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth, type Role } from '../lib/auth'
+import { Spinner } from './ui'
 import gilpaLogo from '../assets/logo-gilpa.png'
 import gilpaLogoWhite from '../assets/logo-gilpa-white.png'
 
@@ -122,7 +123,9 @@ export function AppShell() {
         {/* Content sits on a white panel, inset from the canvas (desktop). */}
         <main className="flex-1 md:my-2.5 md:mx-2.5 md:rounded-2xl md:bg-surface/75 md:ring-1 md:ring-line/80">
           <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
-            <Outlet />
+            <Suspense fallback={<Spinner />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>
