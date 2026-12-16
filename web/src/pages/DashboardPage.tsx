@@ -18,12 +18,12 @@ const PERIODS = [
 ] as const
 
 const FREQ_SERIES: SeriesDef[] = [
-  { key: 'Diaria', label: 'Diaria', color: '#94a3b8' },
-  { key: 'Quincenal', label: 'Quincenal', color: '#e5b567' },
-  { key: 'Mensual', label: 'Mensual', color: '#1cb5d4' },
-  { key: 'Trimestral', label: 'Trimestral', color: '#008f83' },
-  { key: 'Semestral', label: 'Semestral', color: '#7d52a8' },
-  { key: 'Anual', label: 'Anual', color: '#0e4d64' },
+  { key: 'Diaria', label: 'Diaria', color: '#8fb3c2' },
+  { key: 'Quincenal', label: 'Quincenal', color: '#5bd0de' },
+  { key: 'Mensual', label: 'Mensual', color: '#24b0c4' },
+  { key: 'Trimestral', label: 'Trimestral', color: '#118e8b' },
+  { key: 'Semestral', label: 'Semestral', color: '#166884' },
+  { key: 'Anual', label: 'Anual', color: '#1d4d73' },
 ]
 
 const nonNeg = (v: number | string | null | undefined) => Math.max(0, Number(v) || 0)
