@@ -46,3 +46,14 @@ body {
 }
 
 ::selection { background: var(--color-brand-tint); }
+
+/* Ensure native select dropdown arrow is hidden across all Chromium/WebKit/Firefox engines */
+select.appearance-none {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+select.appearance-none::picker-icon {
+  display: none;
+}
