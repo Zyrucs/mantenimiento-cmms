@@ -53,7 +53,7 @@ export function TechniciansPage() {
             {list.map(t => {
               const s = stats(t.id)
               return (
-                <tr key={t.id} onClick={() => open(t)} className="cursor-pointer hover:bg-stone-50"
+                <tr key={t.id} onClick={() => open(t)} className="cursor-pointer hover:bg-subtle"
                   tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(t)}>
                   <td className="font-medium whitespace-nowrap">{t.name}</td>
                   <td className="text-ink-soft">{t.role || '—'}</td>
@@ -89,7 +89,7 @@ export function TechniciansPage() {
               <input type="checkbox" checked={draft.active} onChange={e => setDraft({ ...draft, active: e.target.checked })} className="w-4 h-4 accent-[var(--color-brand)]" />
               Activo (se puede asignar a órdenes)
             </label>
-            {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2">{error}</p>}
           </form>
         )}
       </Modal>

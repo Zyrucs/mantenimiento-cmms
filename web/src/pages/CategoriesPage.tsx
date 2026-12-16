@@ -86,7 +86,7 @@ export function CategoriesPage() {
           </>
         ) : (
           <>
-            {!draft.isNew && <Button variant="ghost" className="mr-auto text-red-700" onClick={() => setConfirmDelete(true)}>Borrar</Button>}
+            {!draft.isNew && <Button variant="ghost" className="mr-auto text-red-400 hover:text-red-300" onClick={() => setConfirmDelete(true)}>Borrar</Button>}
             <Button variant="secondary" onClick={() => setDraft(null)}>Cancelar</Button>
             <Button type="submit" form="category-form" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</Button>
           </>
@@ -111,7 +111,7 @@ export function CategoriesPage() {
             <Field label="Síntomas" hint="Uno por línea.">
               <Textarea value={draft.subs} onChange={e => setDraft({ ...draft, subs: e.target.value })} className="min-h-32" />
             </Field>
-            {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2">{error}</p>}
           </form>
         )}
       </Modal>

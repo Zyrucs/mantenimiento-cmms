@@ -59,7 +59,7 @@ export function HojaVidaViewer({ hv }: { hv: HojaVida }) {
               <button
                 type="button"
                 onClick={() => setPhotoOpen(true)}
-                className="group relative block w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-100 ring-1 ring-line cursor-pointer"
+                className="group relative block w-full aspect-[4/3] rounded-xl overflow-hidden bg-subtle ring-1 ring-line cursor-pointer"
                 title="Ampliar foto del equipo"
               >
                 <img
@@ -73,7 +73,7 @@ export function HojaVidaViewer({ hv }: { hv: HojaVida }) {
                 </span>
               </button>
             ) : (
-              <div className="w-full aspect-[4/3] rounded-xl bg-stone-100 ring-1 ring-line grid place-items-center text-xs text-muted">
+              <div className="w-full aspect-[4/3] rounded-xl bg-subtle ring-1 ring-line grid place-items-center text-xs text-muted">
                 Sin foto registrada
               </div>
             )}

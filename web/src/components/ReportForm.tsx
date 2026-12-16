@@ -131,7 +131,7 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
 
   if (machinesQ.isLoading || categoriesQ.isLoading) return <Card><Spinner /></Card>
   if (machinesQ.isError || categoriesQ.isError) {
-    return <Card><p className="p-5 text-sm text-red-700">No se pudieron cargar las máquinas. Revisa tu conexión y recarga la página.</p></Card>
+    return <Card><p className="p-5 text-sm text-red-400">No se pudieron cargar las máquinas. Revisa tu conexión y recarga la página.</p></Card>
   }
 
   /* ---------- Result screens ---------- */
@@ -156,7 +156,7 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
     return (
       <Card>
         <div className="p-6 sm:p-8 text-center">
-          <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-700 grid place-items-center mx-auto text-xl font-bold">!</div>
+          <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25 grid place-items-center mx-auto text-xl font-bold">!</div>
           <h2 className="text-lg font-semibold mt-4">Esta máquina ya tiene una orden abierta</h2>
           <p className="text-muted mt-1 max-w-md mx-auto">
             {machine?.name} ya tiene la orden <b className="text-ink">{result.existing_order_number}</b> en curso,
@@ -177,7 +177,7 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
       <Card title="Máquina">
         <div className="p-4 space-y-3">
           {qrMachineMissing && (
-            <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
+            <p className="text-sm text-amber-800 bg-amber-50 ring-1 ring-amber-600/20 dark:text-amber-300 dark:bg-amber-500/15 dark:ring-amber-400/25 rounded-lg px-3 py-2">
               No encontramos la máquina del código QR ({initialMachineCode}). Selecciónala de la lista.
             </p>
           )}
@@ -192,7 +192,7 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
             </Select>
           </Field>
           {machine && (
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-stone-50 border border-line-soft px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-subtle border border-line-soft px-3 py-2.5">
               <div className="min-w-0">
                 <p className="font-medium truncate">{machine.name}</p>
                 <p className="text-xs text-muted truncate">{machine.code} · {machine.location}</p>
@@ -231,20 +231,20 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
             <legend className="text-[13px] font-medium text-ink-soft mb-1.5">¿La máquina quedó parada?</legend>
             <div className="grid grid-cols-2 gap-2" role="radiogroup">
               {[
-                { v: true, label: 'Sí, está parada', on: 'border-red-300 bg-red-50 text-red-800' },
+                { v: true, label: 'Sí, está parada', on: 'border-red-300 bg-red-50 text-red-800 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-300' },
                 { v: false, label: 'No, sigue operando', on: 'border-brand/40 bg-brand-tint text-brand' },
               ].map(o => (
                 <button
                   key={String(o.v)} type="button" role="radio" aria-checked={stopped === o.v}
                   onClick={() => setStopped(o.v)}
                   className={`h-12 rounded-lg border text-sm font-semibold cursor-pointer transition-colors ${
-                    stopped === o.v ? o.on : 'border-line bg-surface text-ink-soft hover:bg-stone-50'}`}
+                    stopped === o.v ? o.on : 'border-line bg-surface text-ink-soft hover:bg-subtle'}`}
                 >
                   {o.label}
                 </button>
               ))}
             </div>
-            {errors.stopped && <p className="text-xs text-red-700 mt-1">{errors.stopped}</p>}
+            {errors.stopped && <p className="text-xs text-red-400 mt-1">{errors.stopped}</p>}
           </fieldset>
 
           <Field label="Descripción" hint="Opcional. Qué viste, oíste o qué estaba haciendo la máquina.">
@@ -293,7 +293,7 @@ export function ReportForm({ initialMachineCode }: { initialMachineCode?: string
         </Card>
       )}
 
-      {submitError && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{submitError}</p>}
+      {submitError && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2">{submitError}</p>}
 
       <div className="flex justify-end">
         <Button type="submit" disabled={busy} className="w-full sm:w-auto h-12 sm:h-10 px-6">

@@ -6,9 +6,9 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 export function MonthNav({ year, month, onShift }: { year: number; month: number; onShift: (delta: number) => void }) {
   return (
     <div className="flex items-center gap-1">
-      <button onClick={() => onShift(-1)} aria-label="Mes anterior" className="w-9 h-9 rounded-lg border border-line hover:bg-stone-50 cursor-pointer">‹</button>
+      <button onClick={() => onShift(-1)} aria-label="Mes anterior" className="w-9 h-9 rounded-lg border border-line hover:bg-subtle cursor-pointer">‹</button>
       <span className="min-w-[140px] text-center text-sm font-semibold">{MONTHS[month]} {year}</span>
-      <button onClick={() => onShift(1)} aria-label="Mes siguiente" className="w-9 h-9 rounded-lg border border-line hover:bg-stone-50 cursor-pointer">›</button>
+      <button onClick={() => onShift(1)} aria-label="Mes siguiente" className="w-9 h-9 rounded-lg border border-line hover:bg-subtle cursor-pointer">›</button>
     </div>
   )
 }
@@ -28,7 +28,7 @@ export function FrequencyLegend() {
 export function FreqPill({ frequency }: { frequency: string }) {
   const f = freqMeta(frequency)
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-ink-soft whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-subtle ring-1 ring-line text-ink-soft whitespace-nowrap">
       <span className="w-2 h-2 rounded-full" style={{ background: f.color }} />{f.label}
     </span>
   )
@@ -78,14 +78,14 @@ export function MonthCalendar({
                 isSel
                   ? 'border-brand bg-brand-tint'
                   : hasConflict
-                    ? 'border-amber-400 bg-amber-50/40 hover:border-amber-500 cursor-pointer'
+                    ? 'border-amber-400/50 bg-amber-500/10 hover:border-amber-400 cursor-pointer'
                     : entries.length
-                      ? 'border-line bg-surface hover:border-stone-300 cursor-pointer'
+                      ? 'border-line bg-surface hover:border-brand/50 cursor-pointer'
                       : 'border-line-soft bg-surface/50 text-faint'
               }`}
             >
               <span className="w-full flex items-center justify-between gap-1">
-                <span className={`text-xs font-semibold ${key === today ? 'bg-brand text-white rounded-full w-5 h-5 grid place-items-center' : ''}`}>{d}</span>
+                <span className={`text-xs font-semibold ${key === today ? 'bg-brand text-brand-fg rounded-full w-5 h-5 grid place-items-center' : ''}`}>{d}</span>
                 {hasConflict && (
                   <span className="w-2 h-2 rounded-full bg-amber-500" title="Cruce de mantenimientos este día" aria-hidden />
                 )}

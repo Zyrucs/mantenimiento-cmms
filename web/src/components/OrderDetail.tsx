@@ -123,13 +123,13 @@ export function OrderDetail({ order, machine, onClose }: {
           <Info label="Falla">{category?.name ?? order.failure_type}{order.failure_subcategory ? ` · ${order.failure_subcategory}` : ''}</Info>
           {order.completed_at && <Info label="Finalizada">{formatDateTime(order.completed_at)}</Info>}
         </div>
-        <div className="rounded-lg bg-stone-50 border border-line-soft px-3 py-2.5 text-sm">{order.description}</div>
+        <div className="rounded-lg bg-subtle border border-line-soft px-3 py-2.5 text-sm">{order.description}</div>
 
         {/* Timer */}
         <div className="flex items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
           <div>
             <p className="text-xs text-muted">Tiempo de trabajo</p>
-            <p className={`font-mono text-2xl font-semibold tabular-nums ${running ? 'text-amber-700' : ''}`}>
+            <p className={`font-mono text-2xl font-semibold tabular-nums ${running ? 'text-amber-300' : ''}`}>
               {formatDuration(workedSeconds(order, now))}
             </p>
           </div>
@@ -207,7 +207,7 @@ export function OrderDetail({ order, machine, onClose }: {
         )}
 
         {message && <p role="status" className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">{message}</p>}
-        {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2">{error}</p>}
       </div>
     </Modal>
   )

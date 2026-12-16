@@ -1,30 +1,89 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* SistMaint design tokens: light, clean, aligned with Grupo Gilpa petrol blue (#072d39). */
+/* SistMaint design tokens: dual theme (light Grupo Gilpa #072d39 + dark corporate petrol #071820). */
 @theme {
   --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  --color-canvas: #f4f6f8;      /* app background */
-  --color-surface: #ffffff;     /* cards, panels */
-  --color-subtle: #f8fafb;      /* table headers, footers */
-  --color-line: #e2e7eb;        /* borders */
-  --color-line-soft: #eef2f5;   /* row dividers */
-  --color-ink: #0f1f26;         /* main text */
-  --color-ink-soft: #334752;    /* secondary text */
-  --color-muted: #60737e;       /* labels, hints */
-  --color-faint: #8fa0aa;       /* placeholders, axis */
+  --color-canvas: var(--sm-canvas);
+  --color-surface: var(--sm-surface);
+  --color-subtle: var(--sm-subtle);
+  --color-line: var(--sm-line);
+  --color-line-soft: var(--sm-line-soft);
+  --color-ink: var(--sm-ink);
+  --color-ink-soft: var(--sm-ink-soft);
+  --color-muted: var(--sm-muted);
+  --color-faint: var(--sm-faint);
 
-  --color-brand: #072d39;       /* Grupo Gilpa logo petrol blue */
-  --color-brand-hover: #0c4254;
-  --color-brand-tint: #e6f0f3;
+  --color-brand: var(--sm-brand);
+  --color-brand-hover: var(--sm-brand-hover);
+  --color-brand-fg: var(--sm-brand-fg);
+  --color-brand-tint: var(--sm-brand-tint);
+  --color-sidebar: var(--sm-sidebar);
 
-  --color-chart: #0e5266;       /* single-series data color (same hue family as logo) */
-  --color-grid: #eaf0f3;        /* chart gridlines */
+  --color-chart: var(--sm-chart);
+  --color-grid: var(--sm-grid);
 
-  --shadow-card: 0 1px 2px rgb(7 45 57 / 0.05), 0 1px 1px rgb(7 45 57 / 0.03);
-  --shadow-raised: 0 1px 2px rgb(7 45 57 / 0.07), 0 4px 12px -2px rgb(7 45 57 / 0.07);
-  --shadow-pop: 0 12px 32px -8px rgb(7 45 57 / 0.22), 0 2px 6px rgb(7 45 57 / 0.08);
+  --shadow-card: var(--sm-shadow-card);
+  --shadow-raised: var(--sm-shadow-raised);
+  --shadow-pop: var(--sm-shadow-pop);
+}
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --sm-canvas: #f4f6f8;
+  --sm-surface: #ffffff;
+  --sm-subtle: #f8fafb;
+  --sm-line: #e2e7eb;
+  --sm-line-soft: #eef2f5;
+  --sm-ink: #0f1f26;
+  --sm-ink-soft: #334752;
+  --sm-muted: #60737e;
+  --sm-faint: #8fa0aa;
+
+  --sm-brand: #072d39;
+  --sm-brand-hover: #0c4254;
+  --sm-brand-fg: #ffffff;
+  --sm-brand-tint: #e6f0f3;
+  --sm-sidebar: #072d39;
+
+  --sm-chart: #0e5266;
+  --sm-chart-from: #072d39;
+  --sm-chart-to: #136880;
+  --sm-grid: #eaf0f3;
+
+  --sm-shadow-card: 0 1px 2px rgb(7 45 57 / 0.05), 0 1px 1px rgb(7 45 57 / 0.03);
+  --sm-shadow-raised: 0 1px 2px rgb(7 45 57 / 0.07), 0 4px 12px -2px rgb(7 45 57 / 0.07);
+  --sm-shadow-pop: 0 12px 32px -8px rgb(7 45 57 / 0.22), 0 2px 6px rgb(7 45 57 / 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --sm-canvas: #071820;
+  --sm-surface: #0d2530;
+  --sm-subtle: #112d3a;
+  --sm-line: #1c3b4a;
+  --sm-line-soft: #15313e;
+  --sm-ink: #f1f7f9;
+  --sm-ink-soft: #c5d6de;
+  --sm-muted: #8aa5b2;
+  --sm-faint: #5e7c8a;
+
+  --sm-brand: #26b5c8;
+  --sm-brand-hover: #35c5d8;
+  --sm-brand-fg: #041a21;
+  --sm-brand-tint: #0e3a46;
+  --sm-sidebar: #05131a;
+
+  --sm-chart: #26b5c8;
+  --sm-chart-from: #157d8f;
+  --sm-chart-to: #32cde0;
+  --sm-grid: #15313e;
+
+  --sm-shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 1px 1px rgb(0 0 0 / 0.16);
+  --sm-shadow-raised: 0 4px 14px -2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.22);
+  --sm-shadow-pop: 0 16px 36px -8px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.3);
 }
 
 html, body, #root { height: 100%; }
@@ -56,4 +115,136 @@ select.appearance-none {
 }
 select.appearance-none::picker-icon {
   display: none;
+}
+
+/* Dashboard entrance & chart animations */
+@keyframes sm-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sm-bar-rise {
+  0% {
+    opacity: 0.25;
+    transform: scaleY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sm-bar-grow {
+  0% {
+    opacity: 0.25;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sm-donut-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-28deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sm-page-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sm-modal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sm-page-in {
+  animation: sm-page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sm-fade-in {
+  animation: sm-fade-in 200ms ease-out both;
+}
+
+.sm-modal-in {
+  animation: sm-modal-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sm-card-in {
+  animation: sm-card-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--sm-delay, 0ms);
+}
+
+/* Auto-stagger direct children of grids/lists (first 12 items) */
+.sm-stagger > *:nth-child(1)  { --sm-delay: 40ms; }
+.sm-stagger > *:nth-child(2)  { --sm-delay: 85ms; }
+.sm-stagger > *:nth-child(3)  { --sm-delay: 130ms; }
+.sm-stagger > *:nth-child(4)  { --sm-delay: 175ms; }
+.sm-stagger > *:nth-child(5)  { --sm-delay: 220ms; }
+.sm-stagger > *:nth-child(6)  { --sm-delay: 265ms; }
+.sm-stagger > *:nth-child(7)  { --sm-delay: 310ms; }
+.sm-stagger > *:nth-child(8)  { --sm-delay: 355ms; }
+.sm-stagger > *:nth-child(9)  { --sm-delay: 400ms; }
+.sm-stagger > *:nth-child(10) { --sm-delay: 445ms; }
+.sm-stagger > *:nth-child(11) { --sm-delay: 490ms; }
+.sm-stagger > *:nth-child(12) { --sm-delay: 535ms; }
+
+.sm-bar-rise {
+  transform-origin: bottom center;
+  animation: sm-bar-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--sm-delay, 0ms);
+}
+
+.sm-bar-grow {
+  transform-origin: left center;
+  animation: sm-bar-grow 740ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--sm-delay, 0ms);
+}
+
+.sm-donut-pop {
+  transform-origin: center;
+  animation: sm-donut-pop 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-page-in,
+  .sm-fade-in,
+  .sm-modal-in,
+  .sm-card-in,
+  .sm-bar-rise,
+  .sm-bar-grow,
+  .sm-donut-pop {
+    animation: none !important;
+  }
 }

@@ -95,7 +95,7 @@ export function OrdersPage() {
 
   if (ordersQ.isLoading || machinesQ.isLoading) return <Spinner />
   if (ordersQ.isError || machinesQ.isError) {
-    return <Card><p className="p-5 text-sm text-red-700">No se pudieron cargar las órdenes. Revisa tu conexión y recarga.</p></Card>
+    return <Card><p className="p-5 text-sm text-red-400">No se pudieron cargar las órdenes. Revisa tu conexión y recarga.</p></Card>
   }
 
   return (
@@ -113,7 +113,7 @@ export function OrdersPage() {
         <Stat icon={CircleCheck} label="Finalizadas" value={orders.length - openCount} />
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 mb-4">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2 mb-4">{error}</p>}
 
       <h2 className="text-[15px] font-semibold tracking-tight mb-3">Máquinas que necesitan atención</h2>
       {attention.length === 0 ? (
@@ -139,7 +139,7 @@ export function OrdersPage() {
                   <div className="text-sm rounded-lg bg-subtle ring-1 ring-line-soft px-3 py-2.5">
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{o.order_number}</span>
-                      <span className={`inline-flex items-center gap-1 tabular-nums text-[13px] ${o.timer_started_at ? 'text-amber-700 font-semibold' : 'text-muted'}`}>
+                      <span className={`inline-flex items-center gap-1 tabular-nums text-[13px] ${o.timer_started_at ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-muted'}`}>
                         <Timer size={13} aria-hidden />{formatDuration(workedSeconds(o, now))}
                       </span>
                     </div>
@@ -182,7 +182,7 @@ export function OrdersPage() {
               const st = orderStatus(o.status)
               const pr = priority(o.priority)
               return (
-                <tr key={o.id} onClick={() => setSelectedId(o.id)} className="cursor-pointer hover:bg-stone-50"
+                <tr key={o.id} onClick={() => setSelectedId(o.id)} className="cursor-pointer hover:bg-subtle"
                   tabIndex={0} onKeyDown={e => e.key === 'Enter' && setSelectedId(o.id)}>
                   <td className="font-medium whitespace-nowrap">{o.order_number}</td>
                   <td className="whitespace-nowrap">{m?.name ?? `#${o.machine_id}`}</td>

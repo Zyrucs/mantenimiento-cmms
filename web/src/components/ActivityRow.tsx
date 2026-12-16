@@ -95,7 +95,7 @@ export function ActivityRow({
             {entry.manual_days != null && (
               <span className="px-1.5 py-0.5 rounded bg-brand-tint text-brand text-[10px] font-semibold">Manual</span>
             )}
-            {error && <span className="text-xs text-red-700">No se pudo guardar</span>}
+            {error && <span className="text-xs text-red-400">No se pudo guardar</span>}
           </div>
 
           {totalSubActivities > 0 && (
@@ -124,7 +124,7 @@ export function ActivityRow({
                                 {a.activity}
                                 <span className="text-[11px] text-muted"> ({a.responsible})</span>
                                 {isLoto && (
-                                  <span className="inline-flex items-center gap-0.5 ml-1 text-[10px] font-medium text-amber-800">
+                                  <span className="inline-flex items-center gap-0.5 ml-1 text-[10px] font-medium text-amber-300">
                                     <ShieldAlert size={10} /> LOTO
                                   </span>
                                 )}
