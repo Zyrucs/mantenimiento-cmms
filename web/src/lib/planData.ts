@@ -132,6 +132,7 @@ function writeJsonStorage(key: string, val: unknown) {
 
 /* ==================== LocalStorage keys (preview fallback) ==================== */
 const LS_ACT_DONE = 'sistmaint_activity_done_v1'
+const LS_ACT_EDITS = 'sistmaint_activity_edits_v1'
 const LS_DAILY_LOGS = 'sistmaint_daily_logs_v1'
 const LS_DURATIONS = 'sistmaint_durations_v1'
 const LS_SCHEDULE_PATCH = 'sistmaint_schedule_patch_v1'
@@ -166,14 +167,30 @@ export function useHojaVida(machineId?: number, machineName?: string) {
 
 /* ==================== 2. Actividades por Máquina y Sección ==================== */
 
+export interface ActivityEditPatch {
+  section?: string
+  frequency?: ActivityFrequency | string
+  activity?: string
+  type?: string
+  responsible?: string
+  condition?: string
+  intervalDays?: number
+}
+
 async function fetchStaticActivities(): Promise<PlanActivity[]> {
   const res = await fetch('/data/plan_actividades.json')
   if (!res.ok) throw new Error('No se pudo cargar el catálogo de actividades.')
   const list = (await res.json()) as PlanActivity[]
   const doneMap = readJsonStorage<Record<number, { at: string; by: string }>>(LS_ACT_DONE, {})
+  const editMap = readJsonStorage<Record<number, ActivityEditPatch>>(LS_ACT_EDITS, {})
   return list.map(a => {
     const d = doneMap[a.item]
-    return d ? { ...a, lastDoneAt: d.at, doneBy: d.by } : a
+    const e = editMap[a.item]
+    return {
+      ...a,
+      ...(e ?? {}),
+      ...(d ? { lastDoneAt: d.at, doneBy: d.by } : {}),
+    }
   })
 }
 
@@ -237,6 +254,72 @@ export async function toggleActivityDone(itemNo: number, done: boolean, userName
   if (done) map[itemNo] = { at: new Date().toISOString(), by: userName }
   else delete map[itemNo]
   writeJsonStorage(LS_ACT_DONE, map)
+}
+
+export async function saveActivityEdit(itemNo: number, patch: ActivityEditPatch, source: DataSource) {
+  const clean: ActivityEditPatch = {
+    section: patch.section?.trim(),
+    frequency: patch.frequency,
+    activity: patch.activity?.trim(),
+    type: patch.type?.trim(),
+    responsible: patch.responsible?.trim(),
+    condition: patch.condition?.trim(),
+    intervalDays: patch.intervalDays != null ? Math.max(1, Math.round(patch.intervalDays) || 1) : undefined,
+  }
+  if (source === 'supabase') {
+    const { error } = await supabase
+      .from('maintenance_activities')
+      .update({
+        section: clean.section,
+        frequency: clean.frequency,
+        activity: clean.activity,
+        activity_type: clean.type,
+        responsible: clean.responsible,
+        condition: clean.condition,
+        interval_days: clean.intervalDays,
+      })
+      .eq('item_no', itemNo)
+    if (!error) return
+    if (!isMissingTableError(error)) throw new Error(error.message)
+  }
+  const map = readJsonStorage<Record<number, ActivityEditPatch>>(LS_ACT_EDITS, {})
+  map[itemNo] = { ...(map[itemNo] ?? {}), ...clean }
+  writeJsonStorage(LS_ACT_EDITS, map)
+}
+
+/** Loads all scheduled preventive events for dashboard analytics (full year + out-of-year count). */
+export function useDashboardSchedule() {
+  return useQuery({
+    queryKey: ['dashboard_schedule_all'],
+    queryFn: async (): Promise<ExtendedScheduleItem[]> => {
+      try {
+        const rows: ExtendedScheduleItem[] = []
+        for (let offset = 0; ; offset += 1000) {
+          const { data, error } = await supabase
+            .from('maintenance_schedule')
+            .select('id, machine_id, scheduled_date, frequency, area, days, manual_days, activity, status')
+            .order('scheduled_date')
+            .range(offset, offset + 999)
+          if (error) {
+            if (isMissingTableError(error)) break
+            throw error
+          }
+          rows.push(...((data ?? []) as ExtendedScheduleItem[]))
+          if (!data || data.length < 1000) break
+        }
+        if (rows.length > 0) return rows
+      } catch {
+        // fall back to static JSON + local edits
+      }
+      const base = await fetchCalendarioBase()
+      const patch = readJsonStorage<SchedulePatchStore>(LS_SCHEDULE_PATCH, { updated: {}, created: [], deleted: [] })
+      const deletedSet = new Set(patch.deleted)
+      return [...base.events, ...patch.created]
+        .filter(e => !deletedSet.has(e.id))
+        .map(e => ({ ...e, ...(patch.updated[e.id] ?? {}) }))
+    },
+    staleTime: 60_000,
+  })
 }
 
 /* ==================== 3. Checklist Diario ==================== */

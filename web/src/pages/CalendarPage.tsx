@@ -261,7 +261,7 @@ export function CalendarPage() {
       />
 
       {durSource === 'local' && (
-        <div className="mb-4 rounded-xl bg-amber-50/90 ring-1 ring-amber-600/20 px-4 py-2.5 text-xs text-amber-900">
+        <div className="mb-4 rounded-xl bg-amber-50 ring-1 ring-amber-600/20 text-amber-900 dark:bg-amber-500/12 dark:ring-amber-400/25 dark:text-amber-200 px-4 py-2.5 text-xs">
           Modo vista previa local: las duraciones y cambios de fecha se guardan en este navegador hasta aplicar la migración SQL en Supabase.
         </div>
       )}
@@ -311,9 +311,9 @@ export function CalendarPage() {
 
           {/* Overlap conflict detector banner */}
           {conflicts.length > 0 && (
-            <div className="mb-4 rounded-xl bg-amber-50/80 ring-1 ring-amber-500/30 p-3.5">
+            <div className="mb-4 rounded-xl bg-amber-50 ring-1 ring-amber-500/30 dark:bg-amber-500/12 dark:ring-amber-400/25 p-3.5">
               <div className="flex items-start gap-2.5">
-                <AlertTriangle size={17} className="text-amber-700 shrink-0 mt-0.5" />
+                <AlertTriangle size={17} className="text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-amber-950">
                     {conflicts.length} {conflicts.length === 1 ? 'cruce detectado' : 'cruces detectados'} este mes
@@ -327,7 +327,7 @@ export function CalendarPage() {
                     {conflicts.slice(0, 4).map((c, idx) => {
                       const secondEv = c.events[c.events.length - 1]
                       return (
-                        <li key={`${c.date}-${c.kind}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white/80 rounded-lg px-2.5 py-1.5 ring-1 ring-amber-500/20">
+                        <li key={`${c.date}-${c.kind}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 text-xs bg-surface rounded-lg px-2.5 py-1.5 ring-1 ring-amber-400/25">
                           <button
                             type="button"
                             onClick={() => setSelected(c.date)}
@@ -362,7 +362,7 @@ export function CalendarPage() {
                 {scheduleQ.isLoading || durQ.isLoading ? (
                   <Spinner />
                 ) : scheduleQ.isError ? (
-                  <p className="text-sm text-red-700">No se pudo cargar el cronograma.</p>
+                  <p className="text-sm text-red-400">No se pudo cargar el cronograma.</p>
                 ) : (
                   <>
                     <MonthCalendar
@@ -384,7 +384,7 @@ export function CalendarPage() {
                     <div className="mt-4 pt-3 border-t border-line-soft flex flex-wrap items-center justify-between gap-2">
                       <FrequencyLegend />
                       {conflicts.length > 0 && (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-amber-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                           <span className="w-2 h-2 rounded-full bg-amber-500" /> Día con cruce
                         </span>
                       )}
@@ -410,7 +410,7 @@ export function CalendarPage() {
                         <button
                           onClick={() => setOpenMachine(openMachine === g.id ? null : g.id)}
                           aria-expanded={expanded}
-                          className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-stone-50 cursor-pointer"
+                          className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-subtle cursor-pointer"
                         >
                           <span className="min-w-0">
                             <span className="block font-medium truncate">{g.machine?.name ?? `Máquina ${g.id}`}</span>
@@ -468,7 +468,7 @@ export function CalendarPage() {
           </div>
 
           {durSavedMsg && (
-            <div className="mx-5 mt-4 rounded-lg bg-emerald-50 ring-1 ring-emerald-600/20 px-3.5 py-2 text-xs font-medium text-emerald-800">
+            <div className="mx-5 mt-4 rounded-lg bg-emerald-50 ring-1 ring-emerald-600/20 text-emerald-800 dark:bg-emerald-500/15 dark:ring-emerald-400/25 dark:text-emerald-300 px-3.5 py-2 text-xs font-medium">
               {durSavedMsg}
             </div>
           )}
@@ -500,7 +500,7 @@ export function CalendarPage() {
                     )
 
                   return (
-                    <tr key={row.area} className={dirty ? 'bg-brand-tint/30' : 'hover:bg-stone-50/70'}>
+                    <tr key={row.area} className={dirty ? 'bg-brand-tint/60 dark:bg-brand/12' : 'hover:bg-subtle'}>
                       <td className="font-semibold whitespace-nowrap">{row.area}</td>
                       <td className="text-muted whitespace-nowrap">{row.category}</td>
                       <td>{numInput('quincenal')}</td>
@@ -608,7 +608,7 @@ export function CalendarPage() {
             />
           </Field>
 
-          {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
+          {formError && <p role="alert" className="text-sm text-red-400">{formError}</p>}
         </form>
       </Modal>
     </>

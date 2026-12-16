@@ -40,7 +40,7 @@ export function MachinesPage() {
   })
 
   if (machinesQ.isLoading) return <Spinner />
-  if (machinesQ.isError) return <Card><p className="p-5 text-sm text-red-700">No se pudieron cargar las máquinas.</p></Card>
+  if (machinesQ.isError) return <Card><p className="p-5 text-sm text-red-400">No se pudieron cargar las máquinas.</p></Card>
 
   const qrHref = `/etiquetas${area ? `?area=${encodeURIComponent(area)}` : ''}`
 
@@ -74,7 +74,7 @@ export function MachinesPage() {
       {list.length === 0 ? (
         <Card><EmptyState title="No hay máquinas" text="Ninguna máquina coincide con los filtros." /></Card>
       ) : (
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm-stagger">
           {list.map(m => {
             const st = machineStatus(m.status)
             const hv = hvByKey.get(normMachineKey(m.name))
@@ -83,14 +83,14 @@ export function MachinesPage() {
               <Link
                 key={m.id}
                 to={`/maquinas/${m.id}`}
-                className="bg-surface rounded-xl ring-1 ring-line shadow-card p-3.5 hover:shadow-raised hover:ring-stone-300 transition-shadow flex gap-3.5 items-start"
+                className="bg-surface rounded-xl ring-1 ring-line shadow-card p-3.5 sm-card-in hover:-translate-y-0.5 hover:shadow-raised hover:ring-brand/40 transition-all duration-200 flex gap-3.5 items-start"
               >
                 {hv?.photo && (
                   <img
                     src={hv.photo}
                     alt={m.name}
                     loading="lazy"
-                    className="w-16 h-16 rounded-lg object-cover bg-stone-100 ring-1 ring-line-soft shrink-0"
+                    className="w-16 h-16 rounded-lg object-cover bg-subtle ring-1 ring-line-soft shrink-0"
                   />
                 )}
                 <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function MachinesPage() {
                   <div className="flex items-center justify-between gap-2 mt-2.5 text-xs text-muted">
                     <span className="truncate">{brandModel || 'Sin marca registrada'}</span>
                     {openOrderMachines.has(m.id) ? (
-                      <span className="text-amber-700 font-semibold whitespace-nowrap">Orden abierta</span>
+                      <span className="text-amber-700 dark:text-amber-300 font-semibold whitespace-nowrap">Orden abierta</span>
                     ) : hv ? (
                       <span className="text-brand font-medium whitespace-nowrap">{hv.secciones.length} sec.</span>
                     ) : null}

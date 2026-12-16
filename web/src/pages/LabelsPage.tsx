@@ -17,7 +17,7 @@ export function LabelsPage() {
     (!ids?.length || ids.includes(m.id)) && (!area || areaOf(m.location) === area))
 
   return (
-    <div className="bg-white min-h-full">
+    <div className="bg-white text-slate-900 min-h-full">
       <div className="print:hidden flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-line">
         <div>
           <h1 className="text-lg font-semibold">Etiquetas QR</h1>

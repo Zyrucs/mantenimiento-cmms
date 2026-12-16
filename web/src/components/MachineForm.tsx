@@ -82,7 +82,7 @@ export function MachineForm({ open, machine, areas, onClose, onSaved }: {
         <Field label="Repuestos críticos"><Textarea value={f.critical_parts} onChange={set('critical_parts')} className="min-h-16" /></Field>
         <Field label="Descripción"><Textarea value={f.description} onChange={set('description')} className="min-h-16" /></Field>
         <Field label="Notas"><Textarea value={f.life_notes} onChange={set('life_notes')} className="min-h-16" /></Field>
-        {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-300 bg-red-500/15 ring-1 ring-red-400/25 rounded-lg px-3 py-2">{error}</p>}
       </form>
     </Modal>
   )

@@ -216,7 +216,7 @@ export function ChecklistDiarioPage() {
       />
 
       {logsQ.data?.source === 'local' && (
-        <div className="mb-4 rounded-xl bg-amber-50/90 ring-1 ring-amber-600/20 px-4 py-2.5 text-xs text-amber-900">
+        <div className="mb-4 rounded-xl bg-amber-50 ring-1 ring-amber-600/20 text-amber-900 dark:bg-amber-500/12 dark:ring-amber-400/25 dark:text-amber-200 px-4 py-2.5 text-xs">
           Modo local activo: los chequeos diarios se guardan en este navegador hasta ejecutar la migración SQL en Supabase.
         </div>
       )}
@@ -310,7 +310,7 @@ export function ChecklistDiarioPage() {
                         <span className="text-xs font-medium text-muted whitespace-nowrap">{done}/{m.count}</span>
                       )}
                     </div>
-                    <div className="mt-3 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                    <div className="mt-3 h-1.5 rounded-full bg-subtle overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${mNok > 0 ? 'bg-red-500' : 'bg-brand'}`}
                         style={{ width: `${pct}%` }}
@@ -375,14 +375,14 @@ export function ChecklistDiarioPage() {
                       const draftVal = noteDrafts[item.item] ?? log?.notes ?? ''
 
                       return (
-                        <li key={item.item} className={`px-4 py-3 ${status === 'NOK' ? 'bg-red-50/40' : ''} ${isBusy ? 'opacity-60' : ''}`}>
+                        <li key={item.item} className={`px-4 py-3 ${status === 'NOK' ? 'bg-red-500/10' : ''} ${isBusy ? 'opacity-60' : ''}`}>
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="min-w-0 flex-1">
                               <p className={`text-sm ${status === 'OK' ? 'text-muted line-through' : 'text-ink'}`}>
                                 {item.activity}
                               </p>
                               <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-muted">
-                                <span className="px-1.5 py-0.5 rounded bg-stone-100 text-ink-soft font-medium">{item.type}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-subtle ring-1 ring-line text-ink-soft font-medium">{item.type}</span>
                                 <span>{item.responsible}</span>
                                 <span>· {item.condition}</span>
                                 {log?.checked_by && <span>· Revisó: {log.checked_by}</span>}
@@ -397,7 +397,7 @@ export function ChecklistDiarioPage() {
                                 className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-lg text-xs font-semibold cursor-pointer transition-colors ring-1 ring-inset ${
                                   status === 'OK'
                                     ? 'bg-emerald-600 text-white ring-emerald-600'
-                                    : 'bg-surface text-ink-soft ring-line hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-300'
+                                    : 'bg-surface text-ink-soft ring-line hover:bg-emerald-500/15 hover:text-emerald-300 hover:ring-emerald-400/35'
                                 }`}
                               >
                                 <Check size={14} /> OK
@@ -409,7 +409,7 @@ export function ChecklistDiarioPage() {
                                 className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-lg text-xs font-semibold cursor-pointer transition-colors ring-1 ring-inset ${
                                   status === 'NOK'
                                     ? 'bg-red-600 text-white ring-red-600'
-                                    : 'bg-surface text-ink-soft ring-line hover:bg-red-50 hover:text-red-700 hover:ring-red-300'
+                                    : 'bg-surface text-ink-soft ring-line hover:bg-red-500/15 hover:text-red-300 hover:ring-red-400/35'
                                 }`}
                               >
                                 <X size={14} /> NOK

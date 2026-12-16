@@ -1,15 +1,23 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ClipboardCheck, Layers, ListChecks, Search, ShieldAlert } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, Layers, ListChecks, Pencil, Search, ShieldAlert } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useMachines } from '../lib/data'
 import { ALL_FREQUENCIES, freqRank } from '../lib/calendar'
-import { normMachineKey, toggleActivityDone, usePlanActivities, type PlanActivity } from '../lib/planData'
+import { normMachineKey, saveActivityEdit, toggleActivityDone, usePlanActivities, type PlanActivity } from '../lib/planData'
 import { FreqPill } from '../components/MonthCalendar'
-import { Button, Card, EmptyState, Input, PageHeader, Select, Spinner, Stat } from '../components/ui'
+import { Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Spinner, Stat, Textarea } from '../components/ui'
 
 const PAGE_STEP = 120
+const DEFAULT_INTERVALS: Record<string, number> = {
+  Diaria: 1,
+  Quincenal: 15,
+  Mensual: 30,
+  Trimestral: 90,
+  Semestral: 180,
+  Anual: 365,
+}
 
 export function ActivitiesPage() {
   const { profile } = useAuth()
@@ -23,6 +31,19 @@ export function ActivitiesPage() {
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_STEP)
   const [busyItem, setBusyItem] = useState<number | null>(null)
+  const [editing, setEditing] = useState<PlanActivity | null>(null)
+  const [draft, setDraft] = useState({
+    activity: '',
+    section: '',
+    frequency: 'Mensual',
+    intervalDays: 30,
+    type: '',
+    responsible: '',
+    condition: '',
+  })
+  const [saveBusy, setSaveBusy] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [savedBanner, setSavedBanner] = useState(false)
 
   const machines = useMachines().data ?? []
   const activitiesQ = usePlanActivities()
@@ -130,6 +151,39 @@ export function ActivitiesPage() {
     }
   }
 
+  const openEdit = (a: PlanActivity) => {
+    setEditing(a)
+    setDraft({
+      activity: a.activity,
+      section: a.section,
+      frequency: a.frequency,
+      intervalDays: a.intervalDays,
+      type: a.type,
+      responsible: a.responsible,
+      condition: a.condition,
+    })
+    setSaveError(null)
+  }
+
+  const handleSaveEdit = async () => {
+    if (!editing) return
+    if (!draft.activity.trim()) { setSaveError('La descripción de la actividad es obligatoria.'); return }
+    if (!draft.section.trim()) { setSaveError('La sección es obligatoria.'); return }
+    setSaveBusy(true)
+    setSaveError(null)
+    try {
+      await saveActivityEdit(editing.item, draft, activitiesQ.data?.source ?? 'local')
+      await qc.invalidateQueries({ queryKey: ['plan_activities'] })
+      setEditing(null)
+      setSavedBanner(true)
+      setTimeout(() => setSavedBanner(false), 3000)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'No se pudo guardar la actividad.')
+    } finally {
+      setSaveBusy(false)
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -150,6 +204,11 @@ export function ActivitiesPage() {
       />
 
       {/* KPIs */}
+      {savedBanner && (
+        <div className="mb-4 rounded-xl bg-emerald-50 ring-1 ring-emerald-600/20 text-emerald-800 dark:bg-emerald-500/15 dark:ring-emerald-400/25 dark:text-emerald-300 px-4 py-2.5 text-xs font-medium">
+          Actividad actualizada correctamente.
+        </div>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <Stat label="Actividades encontradas" value={stats.total} note={`en ${stats.sectionsCount} secciones`} icon={ListChecks} />
         <Stat label="Realizadas" value={stats.done} note={`${stats.pct}% de avance`} icon={CheckCircle2} />
@@ -158,7 +217,7 @@ export function ActivitiesPage() {
           <p className="text-[13px] text-muted font-medium">Progreso de selección</p>
           <div>
             <p className="text-[28px] font-semibold tracking-tight leading-none">{stats.pct}%</p>
-            <div className="mt-2.5 h-2 rounded-full bg-stone-100 overflow-hidden">
+            <div className="mt-2.5 h-2 rounded-full bg-subtle overflow-hidden">
               <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${stats.pct}%` }} />
             </div>
           </div>
@@ -214,7 +273,7 @@ export function ActivitiesPage() {
               type="button"
               onClick={() => { setFrequency(''); setLimit(PAGE_STEP) }}
               className={`px-2.5 h-7 rounded-md text-xs font-medium cursor-pointer transition-colors ${
-                !frequency ? 'bg-brand text-white' : 'bg-stone-100 text-ink-soft hover:bg-stone-200/70'
+                !frequency ? 'bg-brand text-brand-fg font-semibold' : 'bg-subtle text-ink-soft hover:bg-line/50'
               }`}
             >
               Todas
@@ -226,8 +285,8 @@ export function ActivitiesPage() {
                 onClick={() => { setFrequency(frequency === f.key ? '' : f.key); setLimit(PAGE_STEP) }}
                 className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium cursor-pointer transition-colors ${
                   frequency === f.key
-                    ? 'bg-ink text-white'
-                    : 'bg-stone-100 text-ink-soft hover:bg-stone-200/70'
+                    ? 'bg-brand text-brand-fg font-semibold'
+                    : 'bg-subtle text-ink-soft hover:bg-line/50'
                 }`}
               >
                 <span className="w-2 h-2 rounded-full" style={{ background: f.color }} />
@@ -292,20 +351,31 @@ export function ActivitiesPage() {
                                 aria-label={`Marcar realizada: ${a.activity}`}
                               />
                               <div className="min-w-0 flex-1">
-                                <p className={`text-sm whitespace-pre-line ${done ? 'line-through text-muted' : 'text-ink'}`}>
-                                  {a.activity}
-                                </p>
+                                <div className="flex items-start justify-between gap-2">
+                                  <p className={`text-sm whitespace-pre-line ${done ? 'line-through text-muted' : 'text-ink'}`}>
+                                    {a.activity}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEdit(a)}
+                                    title="Editar actividad"
+                                    aria-label={`Editar actividad: ${a.activity}`}
+                                    className="w-7 h-7 rounded-md grid place-items-center text-muted hover:text-brand hover:bg-brand-tint shrink-0 cursor-pointer transition-colors"
+                                  >
+                                    <Pencil size={14} />
+                                  </button>
+                                </div>
                                 <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                   <FreqPill frequency={a.frequency} />
                                   <span className="text-xs text-muted">{a.type}</span>
                                   <span className="text-xs text-muted">· {a.responsible}</span>
                                   <span className="text-xs text-muted">· cada {a.intervalDays} d</span>
                                   {isLoto && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 ring-1 ring-amber-600/20 px-1.5 py-0.5 rounded">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 ring-amber-600/20 dark:text-amber-300 dark:bg-amber-500/15 dark:ring-amber-400/25 ring-1 px-1.5 py-0.5 rounded">
                                       <ShieldAlert size={11} /> Parada (LOTO)
                                     </span>
                                   )}
-                                  {a.doneBy && <span className="text-xs text-emerald-700">· Hecho por {a.doneBy}</span>}
+                                  {a.doneBy && <span className="text-xs text-emerald-700 dark:text-emerald-400">· Hecho por {a.doneBy}</span>}
                                 </div>
                               </div>
                             </li>
@@ -327,6 +397,68 @@ export function ActivitiesPage() {
           )}
         </div>
       )}
+
+      <Modal
+        open={Boolean(editing)}
+        title={editing ? `Editar actividad #${editing.item} · ${editing.machine}` : ''}
+        onClose={() => !saveBusy && setEditing(null)}
+        wide
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditing(null)} disabled={saveBusy}>Cancelar</Button>
+            <Button onClick={handleSaveEdit} disabled={saveBusy}>{saveBusy ? 'Guardando…' : 'Guardar cambios'}</Button>
+          </>
+        }
+      >
+        <div className="space-y-3.5">
+          <Field label="Descripción de la actividad">
+            <Textarea
+              value={draft.activity}
+              onChange={e => setDraft(d => ({ ...d, activity: e.target.value }))}
+              rows={3}
+            />
+          </Field>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Sección">
+              <Input value={draft.section} onChange={e => setDraft(d => ({ ...d, section: e.target.value }))} />
+            </Field>
+            <Field label="Tipo">
+              <Input value={draft.type} onChange={e => setDraft(d => ({ ...d, type: e.target.value }))} placeholder="Mecánica, Eléctrica, Lubricación…" />
+            </Field>
+            <Field label="Frecuencia">
+              <Select
+                value={draft.frequency}
+                onChange={e => {
+                  const f = e.target.value
+                  setDraft(d => ({ ...d, frequency: f, intervalDays: DEFAULT_INTERVALS[f] ?? d.intervalDays }))
+                }}
+              >
+                {ALL_FREQUENCIES.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+              </Select>
+            </Field>
+            <Field label="Intervalo (días)">
+              <Input
+                type="number"
+                min={1}
+                max={730}
+                value={draft.intervalDays}
+                onChange={e => setDraft(d => ({ ...d, intervalDays: Number(e.target.value) || 1 }))}
+              />
+            </Field>
+            <Field label="Responsable">
+              <Input value={draft.responsible} onChange={e => setDraft(d => ({ ...d, responsible: e.target.value }))} />
+            </Field>
+            <Field label="Condición">
+              <Input value={draft.condition} onChange={e => setDraft(d => ({ ...d, condition: e.target.value }))} placeholder="Parada (LOTO) / En marcha" />
+            </Field>
+          </div>
+          {saveError && (
+            <p role="alert" className="text-sm text-red-700 bg-red-50 ring-1 ring-red-600/20 dark:text-red-300 dark:bg-red-500/15 dark:ring-red-400/25 rounded-lg px-3 py-2">
+              {saveError}
+            </p>
+          )}
+        </div>
+      </Modal>
     </>
   )
 }

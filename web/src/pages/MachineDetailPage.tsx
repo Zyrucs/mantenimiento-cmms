@@ -261,7 +261,7 @@ export function MachineDetailPage() {
                             <FreqPill frequency={a.frequency} />
                             <span className="text-[11px] text-muted">{a.type} · {a.responsible}</span>
                             {isLoto && (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 ring-1 ring-amber-600/20 px-1.5 py-0.5 rounded">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 ring-amber-600/20 dark:text-amber-300 dark:bg-amber-500/15 dark:ring-amber-400/25 ring-1 px-1.5 py-0.5 rounded">
                                 <ShieldAlert size={11} /> LOTO
                               </span>
                             )}
@@ -290,7 +290,7 @@ export function MachineDetailPage() {
                     {orders.map(o => {
                       const os = orderStatus(o.status)
                       return (
-                        <tr key={o.id} onClick={() => setOrderId(o.id)} className="cursor-pointer hover:bg-stone-50"
+                        <tr key={o.id} onClick={() => setOrderId(o.id)} className="cursor-pointer hover:bg-subtle"
                           tabIndex={0} onKeyDown={e => e.key === 'Enter' && setOrderId(o.id)}>
                           <td className="font-medium whitespace-nowrap">{o.order_number}</td>
                           <td className="max-w-[240px]"><span className="line-clamp-1">{o.description}</span></td>
@@ -306,7 +306,7 @@ export function MachineDetailPage() {
 
               <Card title="Historial de intervenciones" actions={!noteOpen && <Button variant="secondary" className="h-8" onClick={() => setNoteOpen(true)}>+ Agregar nota</Button>}>
                 {noteOpen && (
-                  <form onSubmit={submitNote} className="p-4 space-y-3 border-b border-line bg-stone-50/60">
+                  <form onSubmit={submitNote} className="p-4 space-y-3 border-b border-line bg-subtle/60">
                     <div className="grid sm:grid-cols-[1fr_180px] gap-3">
                       <Field label="Título"><Input value={note.title} onChange={e => setNote({ ...note, title: e.target.value })} placeholder="Cambio de correa principal" /></Field>
                       <Field label="Tipo">
@@ -318,7 +318,7 @@ export function MachineDetailPage() {
                     </div>
                     <Field label="Detalle"><Textarea value={note.description} onChange={e => setNote({ ...note, description: e.target.value })} className="min-h-16" /></Field>
                     <Field label="Repuestos" hint="Opcional"><Input value={note.parts} onChange={e => setNote({ ...note, parts: e.target.value })} /></Field>
-                    {noteError && <p role="alert" className="text-sm text-red-700">{noteError}</p>}
+                    {noteError && <p role="alert" className="text-sm text-red-400">{noteError}</p>}
                     <div className="flex justify-end gap-2">
                       <Button type="button" variant="secondary" onClick={() => { setNoteOpen(false); setNoteError(null) }}>Cancelar</Button>
                       <Button type="submit" disabled={noteBusy}>{noteBusy ? 'Guardando…' : 'Guardar nota'}</Button>
